@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ / สมัครสมาชิก — WARP</title>
+    <meta name="theme-color" content="#09090b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1" aria-hidden="true"></div>
+    <div class="blob blob-2" aria-hidden="true"></div>
+
+    <div class="auth-shell">
+        <a href="index.html" class="back-home-link">← กลับหน้า Warp</a>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="brand-pill">WARP ACCOUNT</div>
+                <h1 id="authHeading">เข้าสู่ระบบ</h1>
+                <p class="subtitle" id="authSub">บัญชีแรกที่สมัครจะได้รับสิทธิ์ Admin อัตโนมัติ</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-mode="login" role="tab" aria-selected="true">เข้าสู่ระบบ</button>
+                <button type="button" class="auth-tab" data-mode="signup" role="tab" aria-selected="false">สมัครสมาชิก</button>
+            </div>
+
+            <form id="authForm" class="auth-form" novalidate>
+                <div class="form-group" id="nameGroup" hidden>
+                    <label for="authName">ชื่อที่แสดง</label>
+                    <input type="text" id="authName" placeholder="เช่น Natthawut" autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="authEmail">อีเมล</label>
+                    <input type="email" id="authEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword">รหัสผ่าน</label>
+                    <input type="password" id="authPassword" placeholder="อย่างน้อย 6 ตัวอักษร" required minlength="6" autocomplete="current-password">
+                </div>
+
+                <p class="form-error" id="authError" hidden></p>
+
+                <button type="submit" class="buy-btn auth-submit" id="authSubmitBtn">เข้าสู่ระบบ</button>
+            </form>
+
+            <p class="api-warning" id="apiWarning" hidden>
+                ยังไม่ได้ใส่ <code>API_URL</code> ในไฟล์ <code>config.js</code>
+            </p>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = (window.WARP_CONFIG && window.WARP_CONFIG.API_URL || '').trim();
+        const savedTheme = localStorage.getItem('warp_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        const tabs = document.querySelectorAll('.auth-tab');
+        const nameGroup = document.getElementById('nameGroup');
+        const authHeading = document.getElementById('authHeading');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+        const authError = document.getElementById('authError');
+        const authForm = document.getElementById('authForm');
+        const apiWarning = document.getElementById('apiWarning');
+
+        let mode = 'login';
+        if (!API_URL) apiWarning.hidden = false;
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                mode = tab.dataset.mode;
+                tabs.forEach(t => {
+                    const active = t === tab;
+                    t.classList.toggle('active', active);
+                    t.setAttribute('aria-selected', String(active));
+                });
+                nameGroup.hidden = mode !== 'signup';
+                authHeading.textContent = mode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+                authSubmitBtn.textContent = mode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+                authError.hidden = true;
+            });
+        });
+
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            authError.hidden = true;
+
+            if (!API_URL) {
+                authError.textContent = 'กรุณาใส่ URL เว็บแอป Apps Script ในไฟล์ config.js ก่อนครับ';
+                authError.hidden = false;
+                return;
+            }
+
+            const payload = {
+                action: mode,
+                email: document.getElementById('authEmail').value.trim(),
+                password: document.getElementById('authPassword').value
+            };
+            if (mode === 'signup') {
+                payload.name = document.getElementById('authName').value.trim();
+            }
+
+            authSubmitBtn.disabled = true;
+            authSubmitBtn.textContent = 'กำลังตรวจสอบ...';
+
+            try {
+                // ใช้ text/plain เพื่อหลีกเลี่ยง CORS preflight กับ Google Apps Script
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data.ok) {
+                    throw new Error(data.error || 'เกิดข้อผิดพลาด');
+                }
+
+                localStorage.setItem('warp_token', data.token);
+                localStorage.setItem('warp_user', JSON.stringify(data.user));
+
+                if (data.user.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            } catch (err) {
+                authError.textContent = err.message || 'เชื่อมต่อหลังบ้านไม่ได้';
+                authError.hidden = false;
+            } finally {
+                authSubmitBtn.disabled = false;
+                authSubmitBtn.textContent = mode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+            }
+        });
+    </script>
+</body>
+</html>

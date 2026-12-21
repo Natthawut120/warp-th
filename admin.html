@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบหลังบ้าน (Admin) — WARP</title>
+    <meta name="theme-color" content="#09090b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1" aria-hidden="true"></div>
+    <div class="blob blob-2" aria-hidden="true"></div>
+
+    <div class="container admin-container">
+        <div class="admin-topbar">
+            <div class="admin-topbar-left">
+                <a href="index.html" class="top-nav-btn">← กลับหน้าร้าน</a>
+                <div>
+                    <h1 class="admin-title">WARP ADMIN</h1>
+                    <p class="subtitle" id="adminWelcome">กำลังตรวจสอบสิทธิ์...</p>
+                </div>
+            </div>
+            <button type="button" class="top-nav-btn" id="logoutBtn">ออกจากระบบ</button>
+        </div>
+
+        <div class="admin-guard" id="adminGuard" hidden>
+            <p class="empty-title" id="guardTitle">กำลังตรวจสอบบัญชี...</p>
+            <p class="empty-desc" id="guardDesc"></p>
+            <a href="auth.html" class="buy-btn" style="display:inline-flex;width:auto;">ไปหน้าเข้าสู่ระบบ</a>
+        </div>
+
+        <div class="admin-grid" id="adminWorkspace" hidden>
+            <!-- Add / Edit Form -->
+            <section class="admin-panel">
+                <div class="panel-head">
+                    <h2 id="formTitle">เพิ่มสินค้าใหม่</h2>
+                    <button type="button" class="mini-btn" id="cancelEditBtn" hidden>ยกเลิกการแก้ไข</button>
+                </div>
+
+                <form id="productForm" class="auth-form">
+                    <input type="hidden" id="pId">
+
+                    <div class="form-group">
+                        <label for="pName">ชื่อสินค้า *</label>
+                        <input type="text" id="pName" required placeholder="เช่น Fearless Bone T-Shirt">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pBrand">แบรนด์</label>
+                            <input type="text" id="pBrand" placeholder="เช่น Fearless">
+                        </div>
+                        <div class="form-group">
+                            <label for="pCategory">หมวดหมู่</label>
+                            <input type="text" id="pCategory" list="categoryOptions" placeholder="Polo / T-Shirt">
+                            <datalist id="categoryOptions">
+                                <option value="Polo">
+                                <option value="T-Shirt">
+                                <option value="Hoodie">
+                                <option value="Jacket">
+                                <option value="Pants">
+                                <option value="Accessories">
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pPrice">ราคา (บาท) *</label>
+                            <input type="number" id="pPrice" required min="0" placeholder="890">
+                        </div>
+                        <div class="form-group">
+                            <label for="pBadge">ป้ายกำกับ (Badge)</label>
+                            <input type="text" id="pBadge" placeholder="เช่น ทรง BOXY / Glitter">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pImages">รูปสินค้า (ใส่ URL หรือชื่อไฟล์ บรรทัดละ 1 รูป) *</label>
+                        <textarea id="pImages" rows="2" required placeholder="https://example.com/front.webp&#10;https://example.com/back.webp"></textarea>
+                    </div>
+
+                    <div class="form-row three-col">
+                        <div class="form-group">
+                            <label for="pImgFit">การจัดรูป</label>
+                            <select id="pImgFit">
+                                <option value="contain">contain (พอดี)</option>
+                                <option value="cover">cover (เต็มกรอบ)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pImgBlend">พื้นขาว</label>
+                            <select id="pImgBlend">
+                                <option value="normal">ปกติ</option>
+                                <option value="multiply">กลืนพื้นขาว</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pImgScale">ซูมรูป</label>
+                            <input type="number" id="pImgScale" step="0.05" min="1" max="2" value="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row link-row">
+                        <div class="form-group">
+                            <label for="pLink">ลิงก์สั่งซื้อ *</label>
+                            <input type="url" id="pLink" required placeholder="https://s.shopee.co.th/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="pLinkLabel">ข้อความปุ่ม</label>
+                            <input type="text" id="pLinkLabel" value="สั่งซื้อที่ Shopee">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pDesc">รายละเอียดสินค้า (รองรับ HTML)</label>
+                            <textarea id="pDesc" rows="3" placeholder="เนื้อผ้า / การดูแล / หมายเหตุ"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="pSizeChart">ตารางไซส์ (คั่นด้วย ,)</label>
+                            <textarea id="pSizeChart" rows="3" placeholder="ไซส์, รอบอก, ยาว&#10;M, 40&quot;, 29&quot;&#10;L, 44&quot;, 30&quot;"></textarea>
+                        </div>
+                    </div>
+
+                    <p class="form-error" id="formError" hidden></p>
+                    <button type="submit" class="buy-btn auth-submit" id="saveProductBtn">บันทึกสินค้า</button>
+                </form>
+            </section>
+
+            <!-- Product List -->
+            <section class="admin-panel">
+                <div class="panel-head">
+                    <h2>สินค้าทั้งหมด (<span id="adminCount">0</span>)</h2>
+                    <button type="button" class="mini-btn" id="refreshListBtn">รีเฟรช</button>
+                </div>
+                <div class="admin-product-list" id="adminProductList">
+                    <p class="subtitle">กำลังโหลดสินค้า...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = (window.WARP_CONFIG && window.WARP_CONFIG.API_URL || '').trim();
+        const savedTheme = localStorage.getItem('warp_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        const token = localStorage.getItem('warp_token') || '';
+        const adminWelcome = document.getElementById('adminWelcome');
+        const adminGuard = document.getElementById('adminGuard');
+        const guardTitle = document.getElementById('guardTitle');
+        const guardDesc = document.getElementById('guardDesc');
+        const adminWorkspace = document.getElementById('adminWorkspace');
+        const adminProductList = document.getElementById('adminProductList');
+        const adminCount = document.getElementById('adminCount');
+        const productForm = document.getElementById('productForm');
+        const formTitle = document.getElementById('formTitle');
+        const formError = document.getElementById('formError');
+        const saveProductBtn = document.getElementById('saveProductBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const toastEl = document.getElementById('toast');
+
+        let productsCache = [];
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        function showGuard(title, desc) {
+            guardTitle.textContent = title;
+            guardDesc.textContent = desc;
+            adminGuard.hidden = false;
+            adminWorkspace.hidden = true;
+            adminWelcome.textContent = title;
+        }
+
+        async function apiPost(body) {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ ...body, token })
+            });
+            return res.json();
+        }
+
+        async function verifyAdmin() {
+            if (!API_URL) {
+                showGuard('ยังไม่ได้ตั้งค่า API_URL', 'กรุณาวาง URL เว็บแอป Apps Script ในไฟล์ config.js ก่อนใช้งาน');
+                return;
+            }
+            if (!token) {
+                showGuard('กรุณาเข้าสู่ระบบ', 'หน้านี้เฉพาะบัญชีที่มีสิทธิ์ Admin เท่านั้น');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_URL}?action=me&token=${encodeURIComponent(token)}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (!data.ok) {
+                    localStorage.removeItem('warp_token');
+                    localStorage.removeItem('warp_user');
+                    showGuard('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+                    return;
+                }
+                if (data.user.role !== 'admin') {
+                    showGuard('ไม่มีสิทธิ์เข้าถึง', `บัญชี ${data.user.email} เป็นสิทธิ์ user ปกติ`);
+                    return;
+                }
+                adminWelcome.textContent = `เข้าสู่ระบบในฐานะ ${data.user.name} (Admin)`;
+                adminGuard.hidden = true;
+                adminWorkspace.hidden = false;
+                await loadAdminProducts();
+            } catch {
+                showGuard('เชื่อมต่อหลังบ้านไม่ได้', 'เช็ก URL ใน config.js และการตั้งค่า Deploy เป็น Anyone');
+            }
+        }
+
+        async function loadAdminProducts() {
+            adminProductList.innerHTML = '<p class="subtitle">กำลังโหลด...</p>';
+            const res = await fetch(`${API_URL}?action=products`, { cache: 'no-store' });
+            const data = await res.json();
+            productsCache = data.products || [];
+            adminCount.textContent = String(productsCache.length);
+
+            if (productsCache.length === 0) {
+                adminProductList.innerHTML = '<p class="subtitle">ยังไม่มีสินค้า เพิ่มตัวแรกทางซ้ายได้เลย</p>';
+                return;
+            }
+
+            adminProductList.innerHTML = '';
+            productsCache.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'admin-item';
+                item.innerHTML = `
+                    <img src="${p.img}" alt="${p.name}" class="admin-item-img" onerror="this.style.opacity='0.2'">
+                    <div class="admin-item-info">
+                        <strong>${p.name}</strong>
+                        <span>${p.brand || '-'} · ${p.category} · ฿${Number(p.price).toLocaleString('th-TH')}</span>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button type="button" class="mini-btn" data-edit="${p.id}">แก้ไข</button>
+                        <button type="button" class="mini-btn danger" data-del="${p.id}">ลบ</button>
+                    </div>
+                `;
+                item.querySelector('[data-edit]').addEventListener('click', () => startEdit(p));
+                item.querySelector('[data-del]').addEventListener('click', () => deleteItem(p));
+                adminProductList.appendChild(item);
+            });
+        }
+
+        function parseSizeChartText(text) {
+            const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) return null;
+            const parsed = lines.map(l => l.split(',').map(c => c.trim()));
+            return { headers: parsed[0], rows: parsed.slice(1) };
+        }
+
+        function sizeChartToText(chart) {
+            if (!chart || !chart.headers || !chart.rows) return '';
+            return [chart.headers.join(', '), ...chart.rows.map(r => r.join(', '))].join('\n');
+        }
+
+        function startEdit(p) {
+            document.getElementById('pId').value = p.id;
+            document.getElementById('pName').value = p.name || '';
+            document.getElementById('pBrand').value = p.brand || '';
+            document.getElementById('pCategory').value = p.category || '';
+            document.getElementById('pPrice').value = p.price ?? '';
+            document.getElementById('pBadge').value = p.badge || '';
+            document.getElementById('pImages').value = (p.images || [p.img]).join('\n');
+            document.getElementById('pImgFit').value = p.imgFit || 'contain';
+            document.getElementById('pImgBlend').value = p.imgBlend || 'normal';
+            document.getElementById('pImgScale').value = p.imgScale || 1;
+            const firstLink = (p.links && p.links[0]) || {};
+            document.getElementById('pLink').value = firstLink.url || '';
+            document.getElementById('pLinkLabel').value = firstLink.label || 'สั่งซื้อที่ Shopee';
+            document.getElementById('pDesc').value = p.desc || '';
+            document.getElementById('pSizeChart').value = sizeChartToText(p.sizeChart);
+
+            formTitle.textContent = `แก้ไขสินค้า #${p.id}`;
+            saveProductBtn.textContent = 'อัปเดตสินค้า';
+            cancelEditBtn.hidden = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            productForm.reset();
+            document.getElementById('pId').value = '';
+            document.getElementById('pImgScale').value = 1;
+            document.getElementById('pLinkLabel').value = 'สั่งซื้อที่ Shopee';
+            formTitle.textContent = 'เพิ่มสินค้าใหม่';
+            saveProductBtn.textContent = 'บันทึกสินค้า';
+            cancelEditBtn.hidden = true;
+            formError.hidden = true;
+        }
+
+        async function deleteItem(p) {
+            if (!confirm(`ต้องการลบ "${p.name}" ใช่ไหม?`)) return;
+            const data = await apiPost({ action: 'deleteProduct', id: p.id });
+            if (!data.ok) {
+                showToast(data.error || 'ลบไม่สำเร็จ');
+                return;
+            }
+            showToast('ลบสินค้าเรียบร้อย');
+            await loadAdminProducts();
+        }
+
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            formError.hidden = true;
+
+            const editId = document.getElementById('pId').value;
+            const images = document.getElementById('pImages').value
+                .split('\n').map(s => s.trim()).filter(Boolean);
+
+            const product = {
+                id: editId ? Number(editId) : undefined,
+                name: document.getElementById('pName').value.trim(),
+                brand: document.getElementById('pBrand').value.trim(),
+                category: document.getElementById('pCategory').value.trim() || 'T-Shirt',
+                price: Number(document.getElementById('pPrice').value || 0),
+                badge: document.getElementById('pBadge').value.trim(),
+                img: images[0] || '',
+                images,
+                imgFit: document.getElementById('pImgFit').value,
+                imgBlend: document.getElementById('pImgBlend').value,
+                imgScale: Number(document.getElementById('pImgScale').value || 1),
+                desc: document.getElementById('pDesc').value.trim(),
+                links: [{
+                    label: document.getElementById('pLinkLabel').value.trim() || 'สั่งซื้อ',
+                    url: document.getElementById('pLink').value.trim()
+                }],
+                sizeChart: parseSizeChartText(document.getElementById('pSizeChart').value)
+            };
+
+            saveProductBtn.disabled = true;
+            saveProductBtn.textContent = 'กำลังบันทึก...';
+
+            try {
+                const action = editId ? 'updateProduct' : 'addProduct';
+                const data = await apiPost({ action, product });
+                if (!data.ok) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+                showToast(editId ? 'อัปเดตสินค้าแล้ว' : 'เพิ่มสินค้าใหม่แล้ว');
+                resetForm();
+                await loadAdminProducts();
+            } catch (err) {
+                formError.textContent = err.message;
+                formError.hidden = false;
+            } finally {
+                saveProductBtn.disabled = false;
+                saveProductBtn.textContent = editId ? 'อัปเดตสินค้า' : 'บันทึกสินค้า';
+            }
+        });
+
+        cancelEditBtn.addEventListener('click', resetForm);
+        document.getElementById('refreshListBtn').addEventListener('click', loadAdminProducts);
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            if (API_URL && token) {
+                await apiPost({ action: 'logout' }).catch(() => {});
+            }
+            localStorage.removeItem('warp_token');
+            localStorage.removeItem('warp_user');
+            window.location.href = 'index.html';
+        });
+
+        verifyAdmin();
+    </script>
+</body>
+</html>

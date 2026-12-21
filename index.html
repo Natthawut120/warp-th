@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warp — พิกัดเสื้อผ้า Streetwear & แฟชั่น</title>
+
+    <meta name="theme-color" content="#09090b" id="theme-color-meta">
+    <meta name="description" content="Warp รวมพิกัดเสื้อผ้า Streetwear เสื้อยืดทรง Boxy และเสื้อโปโลลายโดดเด่น คัดมาให้เช็กทรง เช็กไซส์ และกดสั่งซื้อได้ง่าย">
+    <meta name="keywords" content="Warp, เสื้อผ้า Streetwear, เสื้อยืด Boxy, เสื้อโปโล XAUUSD, Fearless, พิกัดเสื้อผ้า, แฟชั่นผู้ชาย">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Warp — พิกัดเสื้อผ้า Streetwear & แฟชั่น">
+    <meta property="og:description" content="เช็กดีเทล ลายหน้า–หลัง ไซส์ และพิกัดสั่งซื้อเสื้อผ้า Streetwear ที่คัดไว้ในที่เดียว">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts: Space Grotesk + Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090b'/%3E%3Cpath d='M14 20h7l6 20 5-15h0l5 15 6-20h7l-9 26h-7l-5-14-5 14h-7L14 20z' fill='%23f4f4f5'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Subtle Ambient Glow -->
+    <div class="blob blob-1" aria-hidden="true"></div>
+    <div class="blob blob-2" aria-hidden="true"></div>
+
+    <!-- Account / Admin / Cart Bar -->
+    <div class="account-bar-wrap">
+        <div class="account-bar" id="accountBar">
+            <a href="auth.html" class="top-nav-btn" id="loginNavBtn">เข้าสู่ระบบ</a>
+        </div>
+        <button type="button" class="top-nav-btn cart-pill-btn" id="cartOpenBtn" aria-label="เปิดตะกร้าสินค้า">
+            ตะกร้า <span class="cart-badge" id="cartCount">0</span>
+        </button>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="สลับโหมดสีสว่างหรือมืด" title="สลับธีม">
+        <span id="themeIcon" aria-hidden="true">◐</span>
+    </button>
+
+    <div class="container">
+        <header>
+            <div class="brand-pill">Curated Streetwear Index</div>
+            <h1>WARP</h1>
+            <p class="subtitle">วาร์ปพิกัดเสื้อผ้า & ไอเทมคัดพิเศษ</p>
+        </header>
+
+        <!-- Featured / Main Product Hero -->
+        <section class="featured-hero" id="featuredSection" aria-label="สินค้าแนะนำหลัก" hidden>
+            <div class="featured-img-stage">
+                <span class="featured-pill">FEATURED DROP</span>
+                <img src="" alt="สินค้าแนะนำ" id="featuredImg" class="featured-img">
+            </div>
+            <div class="featured-info">
+                <span class="card-brand" id="featuredBrand"></span>
+                <h2 id="featuredTitle">กำลังโหลด...</h2>
+                <p class="featured-desc" id="featuredDesc"></p>
+                <div class="featured-price-row">
+                    <span class="price-tag featured-price" id="featuredPrice">฿0</span>
+                    <span class="platform-chip" id="featuredPlatform">Shopee</span>
+                </div>
+                <div class="featured-actions">
+                    <button type="button" class="buy-btn featured-primary-btn" id="featuredDetailBtn">ดูรายละเอียด & ไซส์</button>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="secondary-action-btn featured-buy-link" id="featuredBuyLink">สั่งซื้อทันที ↗</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-Highlight Strip -->
+        <section class="highlights-strip" aria-label="จุดเด่นของร้าน">
+            <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <div>
+                    <strong>Curated Items</strong>
+                    <span>คัดเฉพาะไอเทม Streetwear เด่น</span>
+                </div>
+            </div>
+            <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <div>
+                    <strong>Size Chart Ready</strong>
+                    <span>มีตารางไซส์เช็กก่อนกดสั่งซื้อ</span>
+                </div>
+            </div>
+            <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <div>
+                    <strong>Live Admin Sync</strong>
+                    <span>จัดการสินค้าผ่านระบบหลังบ้าน</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Custom Sort Dropdown -->
+        <section class="toolbar" aria-label="ค้นหาและเรียงลำดับสินค้า">
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="ค้นหาชื่อเสื้อ แบรนด์ หรือสไตล์ (เช่น Boxy, XAUUSD)..."
+                    autocomplete="off"
+                    aria-label="ค้นหาสินค้า"
+                >
+                <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="ล้างคำค้นหา" hidden>×</button>
+            </div>
+
+            <div class="custom-select" id="customSort">
+                <button
+                    type="button"
+                    class="custom-select-trigger"
+                    id="sortTrigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                >
+                    <span id="sortLabel">เรียง: แนะนำ</span>
+                    <span class="chevron" aria-hidden="true">⌄</span>
+                </button>
+                <ul class="custom-select-menu" id="sortMenu" role="listbox" aria-label="เรียงลำดับสินค้า">
+                    <li role="option" data-value="default" class="active" aria-selected="true">เรียง: แนะนำ</li>
+                    <li role="option" data-value="price-asc" aria-selected="false">ราคา: ต่ำ → สูง</li>
+                    <li role="option" data-value="price-desc" aria-selected="false">ราคา: สูง → ต่ำ</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Categories & Saved Filter -->
+        <nav class="categories" id="categoryContainer" aria-label="หมวดหมู่สินค้า">
+            <!-- Buttons will be injected here by JS -->
+        </nav>
+
+        <!-- Result Meta -->
+        <div class="results-meta">
+            <span id="resultsCount">กำลังโหลดสินค้า...</span>
+            <span class="data-source-note" id="dataSourceNote" hidden>โหมดออฟไลน์</span>
+        </div>
+
+        <!-- Products Grid -->
+        <main class="product-grid" id="productGrid">
+            <!-- Cards will be injected here by JS -->
+        </main>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+            <p class="empty-title">ไม่พบสินค้าที่ตรงกับตัวกรอง</p>
+            <p class="empty-desc">ลองเปลี่ยนคำค้นหาหรือกดรีเซ็ตเพื่อดูสินค้าทั้งหมด</p>
+            <button type="button" class="reset-btn" id="resetFiltersBtn">ดูสินค้าทั้งหมด</button>
+        </div>
+
+        <!-- About & Contact Section -->
+        <section class="contact-section" id="contact" aria-label="เกี่ยวกับเราและช่องทางติดต่อ">
+            <div class="contact-about">
+                <div class="brand-pill">ABOUT WARP</div>
+                <h2>คัดพิกัดเสื้อผ้า Streetwear ให้เช็กง่ายในที่เดียว</h2>
+                <p>WARP เป็นเว็บรวมพิกัดไอเทมแฟชั่นที่ช่วยให้ดูดีเทลลายหน้า–หลัง ตารางไซส์ และเปรียบเทียบราคาได้ไวก่อนกดไปยังร้านค้า พร้อมระบบจัดการสินค้าหลังบ้านแบบเรียลไทม์</p>
+            </div>
+            <div class="contact-links">
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="contact-card">
+                    <span class="contact-label">Instagram</span>
+                    <span class="contact-value">DM สอบถาม / แนะนำไอเทม ↗</span>
+                </a>
+                <a href="https://line.me" target="_blank" rel="noopener noreferrer" class="contact-card">
+                    <span class="contact-label">LINE</span>
+                    <span class="contact-value">แจ้งลิงก์เสีย / ติดต่อร้าน ↗</span>
+                </a>
+                <a href="mailto:contact@warpstore.example" class="contact-card">
+                    <span class="contact-label">Email</span>
+                    <span class="contact-value">ติดต่อร่วมงาน / สอบถาม ↗</span>
+                </a>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <p>WARP — รวมพิกัดไอเทมแฟชั่น ลิงก์สั่งซื้อจะพาไปยังร้านค้าภายนอก</p>
+        </footer>
+    </div>
+
+    <!-- Popup Modal -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-content">
+            <button type="button" class="modal-x-btn" id="modalCloseX" aria-label="ปิดหน้าต่าง">×</button>
+
+            <div class="modal-img-section">
+                <div class="modal-img-container" id="modalImgContainer">
+                    <button type="button" class="modal-nav-btn prev-btn" id="modalPrevBtn" aria-label="รูปก่อนหน้า">&#10094;</button>
+                    <img src="" alt="รายละเอียดสินค้า" class="modal-img" id="modalImg">
+                    <button type="button" class="modal-nav-btn next-btn" id="modalNextBtn" aria-label="รูปถัดไป">&#10095;</button>
+                    <span class="modal-img-counter" id="modalImgCounter">1 / 1</span>
+                </div>
+                <div class="modal-dots" id="modalDots" aria-label="เลือกดูรูปสินค้า"></div>
+            </div>
+
+            <div class="modal-details">
+                <div class="modal-meta-row">
+                    <span class="modal-brand" id="modalBrand"></span>
+                    <span class="modal-tag" id="modalTag"></span>
+                </div>
+
+                <h2 id="modalTitle">ชื่อสินค้า</h2>
+                <p class="price-tag modal-price" id="modalPrice">฿0</p>
+                <div class="modal-desc" id="modalDesc">รายละเอียดสินค้า...</div>
+
+                <div class="modal-actions-secondary">
+                    <button type="button" class="secondary-action-btn" id="modalFavBtn">
+                        <span id="modalFavIcon">♡</span>
+                        <span id="modalFavText">บันทึกไว้</span>
+                    </button>
+                    <button type="button" class="secondary-action-btn" id="modalShareBtn">
+                        <span aria-hidden="true">↗</span>
+                        <span>คัดลอกลิงก์</span>
+                    </button>
+                </div>
+
+                <div class="modal-buttons" id="modalButtons">
+                    <!-- Dynamic buy buttons injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+        <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="ตะกร้าสินค้า">
+            <div class="cart-head">
+                <h2>ตะกร้าสินค้า</h2>
+                <button type="button" class="modal-x-btn cart-close-x" id="cartCloseBtn" aria-label="ปิดตะกร้า">×</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <p class="subtitle">ยังไม่มีสินค้าในตะกร้า</p>
+            </div>
+            <div class="cart-foot">
+                <div class="cart-total-row">
+                    <span>ยอดรวมทั้งหมด</span>
+                    <strong id="cartTotal">฿0</strong>
+                </div>
+                <form id="checkoutForm" class="checkout-form" hidden>
+                    <input type="text" id="orderName" placeholder="ชื่อผู้รับ *" required>
+                    <input type="tel" id="orderPhone" placeholder="เบอร์โทรศัพท์ *" required>
+                    <textarea id="orderAddress" rows="2" placeholder="ที่อยู่จัดส่ง *" required></textarea>
+                    <button type="submit" class="buy-btn auth-submit" id="checkoutSubmitBtn">ยืนยันคำสั่งซื้อ</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="config.js"></script>
+    <script src="backend.js"></script>
+</body>
+</html>
