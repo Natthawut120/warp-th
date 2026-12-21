@@ -1956,3 +1956,108 @@ h1 {
         left: 12px;
     }
 }
+
+/* =========================================================
+   Mobile Layout Fixes: Prevent Horizontal Overflow & Overlap
+   ========================================================= */
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.admin-container,
+.admin-panel,
+.admin-product-list,
+.admin-item,
+.form-group,
+.form-group input,
+.form-group select,
+.form-group textarea {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.admin-panel {
+    overflow: hidden;
+}
+
+.admin-item {
+    overflow: hidden;
+}
+
+.admin-item-info {
+    min-width: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+}
+
+.admin-item-info strong,
+.admin-item-info span {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+    .admin-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding-top: 76px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .admin-container {
+        padding: 16px 14px 36px;
+    }
+
+    .account-bar-wrap {
+        top: 12px;
+        left: 12px;
+        max-width: calc(100vw - 68px);
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .account-bar {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .top-nav-btn {
+        height: 36px;
+        padding: 0 11px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    .theme-toggle-btn {
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+
+    .admin-panel {
+        padding: 16px 14px;
+    }
+
+    .admin-panel .form-row,
+    .admin-panel .form-row.three-col,
+    .admin-panel .form-row.link-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .search-box input {
+        font-size: 0.84rem;
+        padding-right: 36px;
+    }
+}
