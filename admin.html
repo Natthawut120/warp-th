@@ -9,6 +9,53 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .bulk-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--menu-bg);
+            border: 1px solid var(--surface-border);
+        }
+        .bulk-bar[hidden] {
+            display: none;
+        }
+        .bulk-select-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+        .admin-check {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .admin-item.is-selected {
+            border-color: rgba(251, 113, 133, 0.55);
+            background: rgba(251, 113, 133, 0.06);
+        }
+        .mini-btn.danger-solid {
+            background: rgba(251, 113, 133, 0.16);
+            color: var(--danger-accent);
+            border-color: rgba(251, 113, 133, 0.5);
+            font-weight: 600;
+        }
+        .mini-btn.danger-solid:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 <body>
     <div class="blob blob-1" aria-hidden="true"></div>
@@ -137,6 +184,13 @@
                     <h2>สินค้าทั้งหมด (<span id="adminCount">0</span>)</h2>
                     <button type="button" class="mini-btn" id="refreshListBtn">รีเฟรช</button>
                 </div>
+                <div class="bulk-bar" id="bulkBar" hidden>
+                    <label class="bulk-select-all">
+                        <input type="checkbox" class="admin-check" id="selectAllChk">
+                        <span id="selectAllLabel">เลือกทั้งหมด</span>
+                    </label>
+                    <button type="button" class="mini-btn danger-solid" id="bulkDeleteBtn" disabled>ลบที่เลือก (0)</button>
+                </div>
                 <div class="admin-product-list" id="adminProductList">
                     <p class="subtitle">กำลังโหลดสินค้า...</p>
                 </div>
@@ -167,8 +221,25 @@
         const cancelEditBtn = document.getElementById('cancelEditBtn');
         const toastEl = document.getElementById('toast');
 
+        const bulkBar = document.getElementById('bulkBar');
+        const selectAllChk = document.getElementById('selectAllChk');
+        const selectAllLabel = document.getElementById('selectAllLabel');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+
         let productsCache = [];
+        const selectedIds = new Set();
         let toastTimer = null;
+
+        function updateBulkUI() {
+            const total = productsCache.length;
+            const count = selectedIds.size;
+            bulkBar.hidden = total === 0;
+            bulkDeleteBtn.textContent = `ลบที่เลือก (${count})`;
+            bulkDeleteBtn.disabled = count === 0;
+            selectAllLabel.textContent = count > 0 ? `เลือกแล้ว ${count}/${total}` : 'เลือกทั้งหมด';
+            selectAllChk.checked = total > 0 && count === total;
+            selectAllChk.indeterminate = count > 0 && count < total;
+        }
 
         function showToast(msg) {
             toastEl.textContent = msg;
@@ -232,16 +303,25 @@
             productsCache = data.products || [];
             adminCount.textContent = String(productsCache.length);
 
+            const validIds = new Set(productsCache.map(p => String(p.id)));
+            for (const id of [...selectedIds]) {
+                if (!validIds.has(id)) selectedIds.delete(id);
+            }
+
             if (productsCache.length === 0) {
                 adminProductList.innerHTML = '<p class="subtitle">ยังไม่มีสินค้า เพิ่มตัวแรกทางซ้ายได้เลย</p>';
+                updateBulkUI();
                 return;
             }
 
             adminProductList.innerHTML = '';
             productsCache.forEach(p => {
+                const idKey = String(p.id);
+                const checked = selectedIds.has(idKey);
                 const item = document.createElement('div');
-                item.className = 'admin-item';
+                item.className = 'admin-item' + (checked ? ' is-selected' : '');
                 item.innerHTML = `
+                    <input type="checkbox" class="admin-check" data-chk="${p.id}" ${checked ? 'checked' : ''} aria-label="เลือก ${p.name}">
                     <img src="${p.img}" alt="${p.name}" class="admin-item-img" onerror="this.style.opacity='0.2'">
                     <div class="admin-item-info">
                         <strong>${p.name}</strong>
@@ -252,10 +332,21 @@
                         <button type="button" class="mini-btn danger" data-del="${p.id}">ลบ</button>
                     </div>
                 `;
+                item.querySelector('[data-chk]').addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        selectedIds.add(idKey);
+                        item.classList.add('is-selected');
+                    } else {
+                        selectedIds.delete(idKey);
+                        item.classList.remove('is-selected');
+                    }
+                    updateBulkUI();
+                });
                 item.querySelector('[data-edit]').addEventListener('click', () => startEdit(p));
                 item.querySelector('[data-del]').addEventListener('click', () => deleteItem(p));
                 adminProductList.appendChild(item);
             });
+            updateBulkUI();
         }
 
         function parseSizeChartText(text) {
@@ -314,6 +405,52 @@
             showToast('ลบสินค้าเรียบร้อย');
             await loadAdminProducts();
         }
+
+        selectAllChk.addEventListener('change', () => {
+            if (selectAllChk.checked) {
+                productsCache.forEach(p => selectedIds.add(String(p.id)));
+            } else {
+                selectedIds.clear();
+            }
+            adminProductList.querySelectorAll('.admin-item').forEach(el => {
+                const chk = el.querySelector('[data-chk]');
+                if (!chk) return;
+                chk.checked = selectAllChk.checked;
+                el.classList.toggle('is-selected', selectAllChk.checked);
+            });
+            updateBulkUI();
+        });
+
+        bulkDeleteBtn.addEventListener('click', async () => {
+            const ids = [...selectedIds];
+            if (ids.length === 0) return;
+            if (!confirm(`ต้องการลบสินค้าที่เลือกทั้งหมด ${ids.length} รายการใช่ไหม?`)) return;
+
+            bulkDeleteBtn.disabled = true;
+            selectAllChk.disabled = true;
+            let success = 0;
+            let failed = 0;
+
+            for (let i = 0; i < ids.length; i++) {
+                bulkDeleteBtn.textContent = `กำลังลบ ${i + 1}/${ids.length}...`;
+                try {
+                    const target = productsCache.find(p => String(p.id) === ids[i]);
+                    const data = await apiPost({ action: 'deleteProduct', id: target ? target.id : Number(ids[i]) });
+                    if (data.ok) {
+                        success++;
+                        selectedIds.delete(ids[i]);
+                    } else {
+                        failed++;
+                    }
+                } catch {
+                    failed++;
+                }
+            }
+
+            selectAllChk.disabled = false;
+            showToast(failed > 0 ? `ลบสำเร็จ ${success} รายการ (พลาด ${failed})` : `ลบสินค้า ${success} รายการเรียบร้อย`);
+            await loadAdminProducts();
+        });
 
         productForm.addEventListener('submit', async (e) => {
             e.preventDefault();
